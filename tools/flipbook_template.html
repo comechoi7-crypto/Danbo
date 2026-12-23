@@ -32,7 +32,10 @@ button:hover{background:#ffffff26}
 #info{min-width:90px;text-align:center;font-variant-numeric:tabular-nums;font-size:14px}
 .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:80px;border-radius:8px;font-size:26px;background:#00000030;border:none;z-index:10}
 #prevSide{left:8px}#nextSide{right:8px}
-.full{position:absolute;inset:0;z-index:5;cursor:pointer}
+.full{position:absolute;inset:0;z-index:5;cursor:pointer;transition:box-shadow .2s,background .2s}
+.full:hover{box-shadow:inset 0 0 0 4px var(--accent);background:rgba(184,135,107,.08)}
+.full::after{content:attr(data-label);position:absolute;left:50%;top:86%;transform:translate(-50%,-50%);white-space:nowrap;background:var(--accent);color:#fff;font-size:13px;padding:6px 14px;border-radius:16px}
+.full.pulse::after{animation:pulse 1.6s ease-out 3}
 @media (max-width:700px){.nav{display:none}.hot::after{display:none}}
 
 #zv{position:fixed;inset:0;background:#1e1a18f2;z-index:100;display:none;flex-direction:column}
@@ -105,7 +108,7 @@ PAGES.forEach((src,i)=>{
   }
   if(i===PAGES.length-1 && LAST[0]){
     const a=document.createElement('a');
-    a.className='full'; a.href=LAST[0]; a.target='_blank'; a.rel='noopener'; a.title=LAST[1]+' 바로가기';
+    a.className='full'; a.href=LAST[0]; a.target='_blank'; a.rel='noopener'; a.title=LAST[1]+' 바로가기'; a.dataset.label=a.title+' ›';
     // 링크 위에서는 넘김 라이브러리가 반응하지 않으므로 오른쪽으로 쓸어 이전 쪽 가기를 직접 처리
     let x=0; a.addEventListener('touchstart',e=>{x=e.touches[0].clientX;},{passive:true});
     a.addEventListener('touchend',e=>{if(e.changedTouches[0].clientX-x>30){e.preventDefault();pf.flipPrev();}});
@@ -137,6 +140,7 @@ function upd(){
   const i=pf.getCurrentPageIndex(), n=pf.getPageCount();
   const o=pf.getOrientation();
   info.textContent = (o==='landscape' && i>0 && i<n-1) ? `${i+1}–${i+2} / ${n}` : `${i+1} / ${n}`;
+  const l=document.querySelector('.page .full'); if(l && i+2>=n-1){ l.classList.remove('pulse'); void l.offsetWidth; l.classList.add('pulse'); }
   if(i+1===QR_PAGE || i+2===QR_PAGE){
     const h=document.querySelector('.hot'); if(h) h.classList.remove('pulse'); if(h){void h.offsetWidth; h.classList.add('pulse');}
   }
@@ -173,7 +177,7 @@ function zShow(i){ zPage=Math.max(0,Math.min(PAGES.length-1,i)); zimg.src=PAGES[
   if(zPage+1===QR_PAGE && HOT.left!==undefined && SINBUN_URL){ zh.href=SINBUN_URL; zh.style.display='block';
     Object.assign(zh.style,{left:HOT.left+'%',top:HOT.top+'%',width:HOT.width+'%',height:HOT.height+'%'});
     zh.classList.remove('pulse'); void zh.offsetWidth; zh.classList.add('pulse'); zh.title='신분검사 안내 페이지로 이동'; }
-  else if(zPage===PAGES.length-1 && LAST[0]){ zh.href=LAST[0]; zh.title=LAST[1]+' 바로가기'; zh.style.display='block'; zh.classList.remove('pulse'); Object.assign(zh.style,{left:0,top:0,width:'100%',height:'100%'}); }
+  else if(zPage===PAGES.length-1 && LAST[0]){ zh.href=LAST[0]; zh.title=LAST[1]+' 바로가기'; zh.dataset.label=zh.title+' ›'; zh.style.display='block'; zh.classList.remove('pulse'); Object.assign(zh.style,{left:0,top:0,width:'100%',height:'100%'}); }
   else { zh.style.display='none'; zh.removeAttribute('href'); }
   zh.classList.toggle('hot',!(zPage===PAGES.length-1 && LAST[0])); zh.classList.toggle('full',!!(zPage===PAGES.length-1 && LAST[0]));
   document.getElementById('zpg').textContent=(zPage+1)+' / '+PAGES.length; zc.scrollTop=0; zc.scrollLeft=0; }
